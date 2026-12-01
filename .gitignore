@@ -15,3 +15,8 @@ __pycache__/
 .ipynb_checkpoints/
 .cache/
 *.py[cod]
+
+# Local Python virtual environment
+.venv/
+
+task2_traffic_forecasting/traffic_forecasting_draft.ipynb

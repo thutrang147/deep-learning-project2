@@ -1,0 +1,17 @@
+# Arrays, data preparation, metrics and plots (Task 2).
+numpy
+pandas
+scikit-learn
+matplotlib
+
+# Neural networks for both tasks; Keras is included by TensorFlow.
+tensorflow
+
+# Image loading and resizing (Task 3).
+Pillow
+
+# Run notebooks using this virtual environment in VS Code.
+ipykernel
+
+# Trusted CA certificates; urllib may require explicit SSL configuration.
+certifi
