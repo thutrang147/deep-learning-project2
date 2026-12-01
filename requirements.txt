@@ -15,3 +15,6 @@ ipykernel
 
 # Trusted CA certificates; urllib may require explicit SSL configuration.
 certifi
+
+huggingface_hub
+pyarrow

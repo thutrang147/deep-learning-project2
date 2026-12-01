@@ -1,0 +1,3 @@
+model,parameters,plate_accuracy_pct,cer_pct
+Control (previous experiment),232551,73.55212355212355,7.081868407835258
+Enhanced (current evaluation),551207,93.43629343629344,1.7327975891511804
