@@ -1,58 +1,85 @@
-# Multi-Step Traffic Volume Forecasting and License Plate Recognition Using Deep Learning
+# Traffic Volume Forecasting & License Plate Recognition
 
-Project cuối kỳ Deep Learning — Nhóm 3: **Đông, Trang, Thư**.
+Đồ án cuối kỳ môn **Deep Learning — Nhóm 3**, thực hiện hai bài toán dự báo chuỗi và nhận dạng chuỗi ký tự bằng TensorFlow/Keras.
 
-Theo kế hoạch cập nhật của nhóm, chỉ thực hiện **Task 2 và Task 3**. Giữ nguyên số task để đối chiếu yêu cầu của cô; Task 1 đã được bỏ khỏi cấu trúc làm việc. Các file đề bài và mẫu báo cáo gốc được giữ nguyên để tham khảo.
+**Thành viên:** Nguyễn Phương Đông · Nguyễn Thị Thu Trang · Phạm Vân Thư.
 
-## Hai bài toán
+| Nội dung | Notebook | Báo cáo |
+|---|---|---|
+| Task 2 — Dự báo lưu lượng giao thông | [traffic_forecasting.ipynb](task2_traffic_forecasting/traffic_forecasting.ipynb) | [Report PDF](report/main.pdf) |
+| Task 3 — Nhận dạng biển số xe | [license_plate_recognition.ipynb](task3_plate_recognition/license_plate_recognition.ipynb) | Cùng báo cáo trên |
 
-- **Task 2 — Trang phụ trách chính:** dùng 24 giờ lịch sử của 5 feature (lưu lượng, nhiệt độ, mưa, tuyết và mây) để dự báo `traffic_volume` trong 5 giờ tiếp theo bằng LSTM Encoder–Decoder + Attention. Đánh giá R², NSE, MAE, RMSE tổng thể và từng bước.
-- **Task 3 — Đông phụ trách chính:** cắt ảnh biển số theo `xywhr`, dùng CNN Encoder + RNN/LSTM Decoder để sinh chuỗi `license_number`. Thư phụ trách đánh giá; Trang kiểm tra dự đoán và giải mã ID thành chuỗi.
+Phạm vi triển khai là **Task 2 và Task 3**. Giữ số thứ tự task để đối chiếu với đề bài.
 
-Task 2 sử dụng **TensorFlow/Keras**, theo kiến trúc Encoder–Decoder trong code mẫu của cô.
+## 1. Tổng quan
 
-## Cấu trúc thư mục
+### Task 2 — Multi-Step Traffic Volume Forecasting
+
+Sử dụng **24 giờ lịch sử của 5 biến** để dự báo lưu lượng giao thông trong **5 giờ tiếp theo**. Năm biến đầu vào gồm `traffic_volume`, `temp`, `rain_1h`, `snow_1h` và `clouds_all`.
+
+```text
+24 giờ lịch sử → LSTM Encoder → LSTM Decoder + Attention → 5 giá trị dự báo
+```
+
+- Input: `(N, 24, 5)`; output: `(N, 5, 1)`.
+- Encoder và Decoder đều có 64 units; dùng dot-product Attention.
+- Quy ước `t` là giờ cuối đã quan sát; target là `t+1` đến `t+5`.
+- Đánh giá R², NSE, MAE và RMSE tổng thể và riêng từng horizon, sau khi đổi về thang đo gốc.
+
+### Task 3 — License Plate Recognition
+
+Nhận dạng chuỗi ký tự từ vùng biển số được xác định bằng annotation `xywhr`.
+
+```text
+Ảnh + annotation → Crop, xoay thẳng → CNN → BiLSTM
+                  → LSTM Decoder + AdditiveAttention → Chuỗi biển số
+```
+
+- Ảnh sau xử lý: RGB, kích thước **192 × 64 pixel**, chuẩn hóa về `[0, 1]`.
+- CNN gồm 4 block; BiLSTM có 64 units mỗi chiều; Decoder có 128 units.
+- Vocabulary gồm 36 ký tự và 3 token `PAD`, `START`, `END`.
+- Huấn luyện bằng teacher forcing và masked cross-entropy; dự đoán bằng greedy decoding.
+- Học trọng số từ đầu, không dùng OCR pretrained. Vị trí biển số lấy từ annotation; project chưa triển khai detector.
+
+## 2. Cấu trúc repository
 
 ```text
 .
 ├── README.md
-├── requirements.txt                     # Thư viện Python
+├── requirements.txt
 ├── src/
-│   ├── download_traffic_dataset.py       # Tải và giải nén dữ liệu Task 2
-│   └── download_license_plate_dataset.py # Script Task 3 (chưa triển khai)
-├── PROJECT_GUIDELINES.md                  # Phân công và quy tắc triển khai
-├── REPORT_STRUCTURE.md                    # Dàn ý báo cáo cho hai task
-├── Final Project Requirements 2026.pdf    # Đề bài gốc
-├── Final Major Assignment Report 2026.docx # Mẫu báo cáo gốc
-├── Code mẫu của cô/                       # Code tham khảo, giữ nguyên
-├── PDF Lectures/                          # Bài giảng, giữ nguyên
-├── data/raw/
-│   ├── task2/                            # CSV giao thông, không đưa lên Git
-│   └── task3/                            # Dữ liệu ảnh, không đưa lên Git
+│   ├── download_traffic_dataset.py
+│   └── download_license_plate_dataset.py
+├── data/raw/                              # Dữ liệu tải về, không đưa lên Git
+│   ├── task2/
+│   │   └── Metro_Interstate_Traffic_Volume.csv
+│   └── task3/data/
+│       ├── train-*.parquet
+│       ├── validation-*.parquet
+│       └── test-*.parquet
 ├── task2_traffic_forecasting/
-│   ├── traffic_forecasting.ipynb          # Notebook chính của Trang
-│   ├── checkpoints/                      # Model và preprocessing sau training
-│   └── outputs/                          # Bảng dự báo, metric, biểu đồ
+│   ├── traffic_forecasting.ipynb
+│   ├── outputs/                          # CSV và biểu đồ
+│   └── checkpoints/                      # Tạo sau training, chỉ lưu local
 ├── task3_plate_recognition/
-│   ├── license_plate_recognition.ipynb    # Notebook chính của Đông
-│   ├── checkpoints/                      # best.weights.h5 của notebook chính
-│   └── outputs/                          # Bảng chuỗi thật/dự đoán, ảnh minh họa
-└── report/
-    └── figures/                          # Hình đã chọn để đưa vào báo cáo
+│   ├── license_plate_recognition.ipynb
+│   ├── outputs/                          # Prediction, metric và hình
+│   └── checkpoints/                      # Chỉ lưu local
+├── report/
+│   └── main.pdf                          # Báo cáo hoàn chỉnh
+├── PROJECT_GUIDELINES.md
+├── REPORT_STRUCTURE.md
+├── Code mẫu của cô/
+└── PDF Lectures/
 ```
 
-## Dữ liệu và trạng thái hiện tại
+Mỗi task có **một notebook chính**, lưu kết quả trực tiếp vào `outputs/`. Dữ liệu gốc, môi trường `.venv` và checkpoints không có trong bản clone. Trong thư mục `report/`, chỉ bản PDF được đưa lên Git.
 
-- Task 2: [Metro Interstate Traffic Volume — UCI](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume). Đặt CSV đã giải nén tại `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`.
-- Task 3: [Taiwan License Plate Recognition — Hugging Face](https://huggingface.co/datasets/EZCon/taiwan-license-plate-recognition). Giữ các tập train/validation/test của nguồn; dữ liệu cục bộ đặt trong `data/raw/task3/`.
+## 3. Cài đặt môi trường
 
-Task 2 được triển khai trong [traffic_forecasting.ipynb](task2_traffic_forecasting/traffic_forecasting.ipynb), gồm preprocessing, LSTM Encoder–Decoder + Attention, training và evaluation. Kết quả được hiển thị trong các cell output của notebook. Task 3 được triển khai riêng trong notebook biển số.
+Chạy các lệnh từ **thư mục gốc repository**. Môi trường được ghi nhận cho lần chạy Task 2 là Python **3.13.7** và TensorFlow **2.21.0**.
 
-## Hướng dẫn chạy Task 2
-
-### 1. Tạo môi trường và cài thư viện
-
-Mở terminal tại **thư mục gốc repository** (thư mục chứa README này). Môi trường đã dùng để chạy Task 2 là **Python 3.13.7 và TensorFlow 2.21.0**. Trên macOS/Linux:
+**macOS / Linux:**
 
 ```bash
 python3.13 -m venv .venv
@@ -61,76 +88,98 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Trên Windows, tạo môi trường bằng `py -3.13 -m venv .venv` và kích hoạt trong PowerShell bằng `.venv\Scripts\Activate.ps1`, sau đó chạy hai lệnh pip ở trên.
+**Windows PowerShell:**
 
-Kiểm tra Python và TensorFlow trong môi trường đã kích hoạt:
-
-```bash
-python --version
-python -c "import tensorflow as tf; print(tf.__version__)"
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` hiện không cố định phiên bản thư viện; phiên bản cài đặt và kết quả training có thể khác giữa các máy.
+Để chạy trong VS Code, cài hai extension **Python** và **Jupyter**, sau đó chọn kernel `.venv` cho notebook.
 
-### 2. Tải dataset
+`requirements.txt` chưa khóa phiên bản. Phiên bản cài đặt và kết quả training có thể khác giữa các máy; seed của hai mô hình được đặt là `42`.
 
-Chạy từ thư mục gốc repository. Tạo thư mục đích trước vì script tải dữ liệu hiện chưa tự tạo thư mục:
+## 4. Chuẩn bị dữ liệu
+
+### Task 2
+
+Nguồn: [Metro Interstate Traffic Volume — UCI](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume).
 
 ```bash
 python -c "from pathlib import Path; Path('data/raw/task2').mkdir(parents=True, exist_ok=True)"
 python src/download_traffic_dataset.py
 ```
 
-Script tải gói ZIP từ UCI, đọc file GZIP bên trong và giải nén thành:
+File CSV sau giải nén nằm tại `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`. Nếu đã có file ở đúng vị trí, bỏ qua bước tải.
 
-```text
-data/raw/task2/Metro_Interstate_Traffic_Volume.csv
+Notebook tổng hợp các bản ghi cùng timestamp, xử lý giá trị thời tiết bất thường và chia dữ liệu theo thời gian với tỷ lệ **70% / 15% / 15%**. Median và scaler chỉ được fit trên train. Chỉ tạo windows có đủ 29 giờ liên tục, không vượt ranh giới giữa các tập.
+
+### Task 3
+
+Nguồn: [Taiwan License Plate Recognition — Hugging Face](https://huggingface.co/datasets/EZCon/taiwan-license-plate-recognition).
+
+```bash
+python src/download_license_plate_dataset.py
 ```
 
-Nếu đã có CSV tại đúng vị trí này thì bỏ qua bước tải. Dữ liệu gốc được bỏ qua bởi `.gitignore`, nên không có sẵn trong repository sau khi clone.
+Script tải các shard Parquet về `data/raw/task3/data/`. Notebook giữ nguyên các split của nguồn, crop và xoay thẳng theo `xywhr`, đồng thời thống nhất dấu phân cách `·` thành `-`. Vocabulary chỉ được xây dựng từ nhãn train.
 
-### 3. Mở và chạy notebook trong VS Code
+## 5. Chạy notebook
 
-1. Cài extension **Python** và **Jupyter** của Microsoft trong VS Code.
-2. Mở [task2_traffic_forecasting/traffic_forecasting.ipynb](task2_traffic_forecasting/traffic_forecasting.ipynb).
-3. Chọn **Select Kernel → Python Environments → `.venv`** vừa tạo.
-4. Chọn **Restart Kernel**, sau đó **Run All** để chạy các cell theo thứ tự từ đầu đến cuối.
-5. Chờ training và evaluation hoàn tất, rồi lưu notebook để giữ các bảng và biểu đồ trong output.
+1. Mở notebook của task cần chạy và chọn kernel `.venv`.
+2. Chọn **Restart Kernel**, sau đó **Run All**.
+3. Chờ training và đánh giá hoàn tất, rồi lưu notebook để giữ output của lần chạy.
 
-Notebook tự xác định đường dẫn dữ liệu khi kernel chạy từ thư mục gốc repository hoặc từ `task2_traffic_forecasting/`. Nếu gặp `FileNotFoundError`, kiểm tra file CSV và thư mục làm việc trong một cell:
+Kernel có thể chạy từ thư mục gốc repository hoặc thư mục của task tương ứng. Hai notebook tự xác định đường dẫn dữ liệu trong hai trường hợp này.
 
-```python
-from pathlib import Path
-print(Path.cwd())
-```
+**Run All sẽ huấn luyện từ đầu.** Nếu chỉ muốn xem kết quả đã lưu, mở notebook hoặc đọc CSV trong `outputs/`. Chạy lại riêng cell `model.fit()` trên model đã train sẽ tiếp tục học từ trọng số hiện tại.
 
-Không cần đổi đường dẫn giữa hai thư mục chạy trên.
+### Các file được tạo
 
-### 4. Nội dung và kết quả
+| Task | Outputs | Checkpoints sau training |
+|---|---|---|
+| Task 2 | Bảng chia tập, khoảng thiếu giờ, lịch sử training, dự đoán test, metric và biểu đồ | `traffic_forecasting.keras`, `preprocessing.joblib` |
+| Task 3 | Lịch sử training, dự đoán và metric validation/test, metric one-hot, learning curves và ví dụ đúng/sai | `best.weights.h5` |
 
-Notebook thực hiện tuần tự:
+Task 2 hiện có bảng metric và hình được xuất từ output của notebook chính. CSV dự đoán đầy đủ, lịch sử training và checkpoint sẽ được tạo khi chạy lại các cell tương ứng sau training. Với Task 3, notebook nạp lại checkpoint có validation loss thấp nhất trước khi đánh giá.
 
-- Chọn 5 feature numeric; xử lý giá trị thời tiết bất thường và tổng hợp các dòng cùng timestamp.
-- Kiểm tra missing timestamps; chia train/validation/test theo thời gian với tỷ lệ 70%/15%/15%.
-- Điền missing values và fit scaler chỉ trên train; tạo windows gồm 24 giờ input và 5 giờ target liên tục.
-- Xây LSTM Encoder–Decoder với 64 units mỗi khối, kết hợp Attention; training tối đa 50 epochs với batch size 32.
-- Tính R², NSE, MAE, RMSE overall và từng horizon trên test sau inverse transform.
-- Vẽ learning curves, actual/predicted tại t+1 và một ví dụ dự báo đủ 5 giờ.
+## 6. Kết quả đã lưu
 
-Với dữ liệu hiện tại, số sample train/validation/test lần lượt là **16.665 / 5.723 / 5.761**. Input có shape `(samples, 24, 5)`, target có shape `(samples, 5, 1)`.
+### Task 2
 
-Kết quả đã lưu trong notebook: overall **R²/NSE = 0,9667**, **MAE = 229,84 xe**, **RMSE = 360,83 xe**. Khi chạy lại, dùng kết quả của lần chạy mới để đối chiếu số liệu trong báo cáo.
+Số windows train / validation / test: **16.665 / 5.723 / 5.761**.
 
-Notebook hiển thị bảng và hình trực tiếp, đồng thời lưu CSV và biểu đồ thẳng vào `task2_traffic_forecasting/outputs/`. Sau training, model và preprocessing được lưu vào `task2_traffic_forecasting/checkpoints/`. Không cần checkpoint để chạy từ đầu. Nếu chỉ xem kết quả đã lưu thì mở notebook, không cần training lại; gọi lại cell `model.fit()` trên model đã train sẽ tiếp tục học từ weights hiện tại.
+| Phạm vi test | R² | NSE | MAE (xe/giờ) | RMSE (xe/giờ) |
+|---|---:|---:|---:|---:|
+| Overall | 0,9667 | 0,9667 | 229,84 | 360,83 |
+| t+1 | 0,9833 | 0,9833 | 176,36 | 256,07 |
+| t+5 | 0,9538 | 0,9538 | 263,16 | 425,74 |
 
-Outputs cũ của cấu hình 9 feature đã được bỏ. Các hình và bảng metric hiện tại được xuất từ kết quả đã lưu trong notebook chính dùng 5 feature; bảng metric giữ độ chính xác đã hiển thị trong notebook. `training_history.csv`, `test_predictions.csv` đầy đủ và checkpoint của Task 2 sẽ được tạo khi chạy lại các cell tương ứng, sau khi training.
+Bảng đủ năm horizon: [test_metrics.csv](task2_traffic_forecasting/outputs/test_metrics.csv). Trọng số dùng để đánh giá được chọn theo validation loss thấp nhất tại **epoch 50** trong lần chạy đã lưu.
 
-## Hướng dẫn chạy Task 3
+### Task 3
 
-Mở [license_plate_recognition.ipynb](task3_plate_recognition/license_plate_recognition.ipynb), chọn kernel `.venv` rồi chạy tuần tự các cell. Đây là bản được viết từng bước, dùng affine crop xoay thẳng, CNN–BiLSTM Encoder và LSTM Decoder với AdditiveAttention. Kernel có thể chạy từ thư mục gốc repository hoặc `task3_plate_recognition/`.
+Số ảnh train / validation / test: **1.812 / 518 / 259**. Mô hình có **551.207 tham số**; checkpoint tốt nhất của lần chạy đã lưu ở **epoch 48** trong 50 epochs.
 
-Kết quả của notebook được lưu trực tiếp vào `task3_plate_recognition/outputs/`, gồm lịch sử training, learning curves, predictions, metrics và ảnh minh họa. Checkpoint tốt nhất được lưu tại `task3_plate_recognition/checkpoints/best.weights.h5`. Kết quả và checkpoint của lần chạy đã lưu được giữ nguyên khi dọn thư mục.
+| Tập đánh giá | Đọc đúng toàn bộ biển | Plate accuracy | CER |
+|---|---:|---:|---:|
+| Validation | 479 / 518 | 92,47% | 2,01% |
+| Test | 242 / 259 | 93,44% | 1,52% |
 
-Mỗi task chỉ giữ một notebook chính, một thư mục `outputs/` và một thư mục `checkpoints/`; không chia thêm theo phiên bản. Checkpoints và dữ liệu gốc không được đưa lên Git.
+Xem [test_metrics.csv](task3_plate_recognition/outputs/test_metrics.csv) và [test_predictions.csv](task3_plate_recognition/outputs/test_predictions.csv).
 
-Xem [quy chuẩn triển khai](PROJECT_GUIDELINES.md) và [dàn ý báo cáo](REPORT_STRUCTURE.md).
+Các metric bổ sung trên **one-hot căn theo vị trí**: R²/NSE **0,968713**, MAE **0,000823**, RMSE **0,028683**. MAE và RMSE này không có đơn vị ký tự; plate accuracy và CER đánh giá trực tiếp kết quả nhận dạng chuỗi.
+
+### Giới hạn đánh giá
+
+Kết quả phản ánh một lần chạy của mỗi mô hình, chưa có ablation để tách đóng góp của từng thành phần. Split nguồn Task 3 có ảnh trùng byte giữa các tập, gồm **6 ảnh test trùng với train**; test cũng đã được xem trong các thí nghiệm trước của project. Vì vậy, điểm số chưa chứng minh khả năng tổng quát hóa trên tập ảnh hoặc xe hoàn toàn độc lập. Chi tiết được trình bày trong report.
+
+## 7. Báo cáo và tài liệu
+
+- [Báo cáo PDF hoàn chỉnh](report/main.pdf): lý thuyết, phương pháp, kết quả, phân tích lỗi và hạn chế của hai task.
+- [Đề bài gốc](Final%20Project%20Requirements%202026.pdf).
+- [Dàn ý báo cáo](REPORT_STRUCTURE.md) và [phân công triển khai](PROJECT_GUIDELINES.md).
+
+Số liệu trong README và report lấy từ các kết quả đã lưu. Khi train lại, dùng output của lần chạy mới để cập nhật bảng và nhận xét tương ứng.
