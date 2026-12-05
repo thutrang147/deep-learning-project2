@@ -106,14 +106,14 @@ Script tải các file Parquet gốc và `README.md` của dataset vào `data/ra
 4. Chọn **Restart Kernel**, sau đó **Run All** để chạy các cell theo thứ tự từ đầu đến cuối.
 5. Chờ training và evaluation hoàn tất, rồi lưu notebook để giữ các bảng và biểu đồ trong output.
 
-Notebook dùng đường dẫn CSV `../data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, tính từ thư mục `task2_traffic_forecasting/`. Nếu gặp `FileNotFoundError`, kiểm tra thư mục làm việc trong một cell:
+Notebook tự nhận diện thư mục gốc khi kernel chạy từ thư mục repository hoặc `task2_traffic_forecasting/`. Nếu gặp `FileNotFoundError`, kiểm tra thư mục làm việc trong một cell:
 
 ```python
 from pathlib import Path
 print(Path.cwd())
 ```
 
-Nếu kernel đang chạy từ thư mục gốc repository, đổi đường dẫn trong cell đọc dữ liệu thành `Path("data/raw/task2/Metro_Interstate_Traffic_Volume.csv")`.
+Nếu kernel đang chạy từ một thư mục khác, mở notebook từ thư mục repository hoặc `task2_traffic_forecasting/` rồi chạy lại.
 
 ## Kết quả Task 2
 
@@ -128,7 +128,7 @@ Notebook thực hiện tuần tự:
 
 Model dùng 9 feature đầu vào: 5 biến quan sát và `hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`. Số sample train/validation/test lần lượt là **16.665 / 5.723 / 5.761**. Input có shape `(samples, 24, 9)`, target có shape `(samples, 5, 1)`.
 
-Lượt chạy hiện tại có overall **R²/NSE = 0,9744**, **MAE = 193,66 xe**, **RMSE = 316,28 xe**. Metrics, predictions, training history, thống kê split và biểu đồ được lưu trong `task2_traffic_forecasting/outputs/multivariate/`. Notebook hiển thị kết quả; các file CSV/PNG đã lưu là artifact riêng và không tự được cập nhật khi chạy lại notebook.
+Lượt chạy hiện tại có overall **R²/NSE = 0,9744**, **MAE = 193,66 xe**, **RMSE = 316,28 xe**. Metrics, predictions, training history, thống kê split và biểu đồ được lưu trong `task2_traffic_forecasting/outputs/multivariate/`; các cell tương ứng sẽ cập nhật CSV/PNG khi chạy lại. Model và preprocessing checkpoint được lưu trong `task2_traffic_forecasting/checkpoints/`, thư mục này bị `.gitignore` bỏ qua.
 
 ## Kết quả Task 3
 
