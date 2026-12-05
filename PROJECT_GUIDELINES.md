@@ -20,10 +20,10 @@ Mỗi lần bàn giao cần có một mẫu thật đã chạy, đầu vào, nh�
 
 Notebook: `task2_traffic_forecasting/traffic_forecasting.ipynb`.
 
-1. Đọc `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, parse `date_time`, sắp xếp theo thời gian. Mô hình hiện dùng `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all` cùng `hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`.
+1. Đọc `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, parse `date_time`, sắp xếp theo thời gian. Mô hình hiện dùng `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all` (5 feature).
 2. Thống kê timestamp trùng và giờ bị thiếu. Kiểm tra giá trị mục tiêu ở các dòng trùng trước khi chốt cách gộp; ghi rõ quyết định trong notebook. Không coi mỗi dòng CSV là một giờ riêng biệt khi timestamp trùng.
 3. Chia dữ liệu theo thời gian: train 70%, validation 15%, test 15%. Fit scaler trên train, dùng cùng scaler cho validation/test. Bản đầu tạo cửa sổ riêng trong mỗi tập để không vượt ranh giới chia tập.
-4. Mỗi mẫu gồm **29 timestamp liền nhau**, cách nhau đúng 1 giờ: 24 đầu vào và 5 nhãn. Loại mẫu đi qua giờ thiếu; không nối hai đoạn rời nhau. Đầu vào `X`: `(N, 24, 9)`; nhãn `y`: `(N, 5, 1)`.
+4. Mỗi mẫu gồm **29 timestamp liền nhau**, cách nhau đúng 1 giờ: 24 đầu vào và 5 nhãn. Loại mẫu đi qua giờ thiếu; không nối hai đoạn rời nhau. Đầu vào `X`: `(N, 24, 5)`; nhãn `y`: `(N, 5, 1)`.
 5. Quy ước tạm thời: giờ cuối đầu vào là `t`, nhãn là `t+1` đến `t+5`. Ví dụ đầu vào kết thúc 09:00, nhãn là 10:00–14:00. Cần đối chiếu quy ước này với cô vì cụm “starting from the current time step” trong PDF có thể được hiểu khác.
 6. Kiến trúc: `Input → LSTM Encoder(return_sequences=True) → context cuối → RepeatVector(5) → LSTM Decoder(return_sequences=True) → Attention(query=decoder, value/key=encoder) → Concatenate → TimeDistributed(Dense(1))`. Attention cho ra ngữ cảnh riêng ở mỗi bước dự báo.
 7. Huấn luyện với MSE, Adam, EarlyStopping khôi phục trọng số tốt nhất; chỉ dùng validation để chọn cấu hình. Ghi seed, phiên bản thư viện, siêu tham số và lịch sử loss.
@@ -42,23 +42,27 @@ Với sai số `e = y_true - y_pred`:
 
 Lưu trong `task2_traffic_forecasting/outputs/`:
 
-- `metrics.csv`: `scope, R2, NSE, MAE, RMSE`, gồm overall và `t+1`…`t+5`.
-- `predictions.csv`: `sample_id, input_end, target_time, horizon, y_true, y_pred`; một dòng cho mỗi mẫu và horizon, giá trị ở đơn vị số xe. Thư lọc một horizon rồi sắp xếp theo `target_time` để vẽ.
+- `test_metrics.csv`: `scope, R2, NSE, MAE, RMSE`, gồm overall và `t+1`…`t+5`.
+- `test_predictions.csv`: `sample_id, horizon, target_time, actual, predicted`; một dòng cho mỗi mẫu và horizon, giá trị ở đơn vị số xe. Thư lọc một horizon rồi sắp xếp theo `target_time` để vẽ.
 - `training_history.csv`: epoch, loss và val_loss.
 - Biểu đồ loss, thực tế/dự báo; thống kê số dòng và số cửa sổ từng tập trong notebook.
 
-Artifact của lượt chạy hiện tại đã được lưu trong `task2_traffic_forecasting/outputs/multivariate/`: metrics, predictions, training history, split summary, run info và biểu đồ. Các file này không được tự động làm mới khi notebook chạy lại. Trọng số model không được đưa lên Git.
+Bảng metric và biểu đồ hiện có trong `task2_traffic_forecasting/outputs/` lấy từ kết quả đã lưu của notebook 5 feature. Các cell tương ứng tự cập nhật CSV/PNG khi chạy lại. CSV dự đoán đầy đủ, lịch sử training và checkpoint được tạo sau khi chạy training/evaluation. Không dùng kết quả từ cấu hình khác để điền vào outputs. Trọng số model không được đưa lên Git.
 
 ## Task 3 — Đông chính, Trang và Thư làm chéo
 
 Notebook chính để nộp: `task3_plate_recognition/license_plate_recognition_final.ipynb`.
 Baseline tham khảo: `task3_plate_recognition/license_plate_recognition_baseline.ipynb`.
 
+Kernel của Task 3 phải chạy từ `task3_plate_recognition/` để đường dẫn dữ liệu tương đối hoạt động. Notebook final hiện hiển thị kết quả nhưng không tự lưu CSV/hình/model; bộ artifact đã commit là snapshot riêng của lượt chạy final. EarlyStopping khôi phục weights tốt nhất trong bộ nhớ, không nạp từ file checkpoint.
+
+Lượt chạy final được ghi nhận: 50 epochs, epoch tốt nhất 47; validation 482/518 (93,05%, CER 1,96%), test 239/259 (92,28%, CER 1,93%). R²/NSE one-hot 0,959306; MAE 0,001070; RMSE 0,032712. Lấy các số này từ CSV và output notebook, không dùng số liệu của bản cũ.
+
 - Giữ train/validation/test từ dataset; thống kê số ảnh thực tế, không tự chia lại khi chưa có lý do.
 - Dùng `xywhr` để crop; xác minh quy ước tọa độ/góc của nguồn trước khi cắt. Hiển thị ảnh gốc, ảnh crop và `license_number` để kiểm tra.
 - Chuẩn hóa kích thước ảnh và cách xử lý dấu `-` nhất quán. Dùng token kết thúc chuỗi và padding; bỏ qua vị trí padding khi tính loss.
 - Mô hình final dùng CNN–BiLSTM Encoder, LSTM Decoder và additive Attention. Loss bỏ qua padding; greedy decoding dừng tại token kết thúc.
-- Xuất bảng nhãn thật/dự đoán cùng ID ảnh vào `task3_plate_recognition/outputs/` để Trang kiểm tra giải mã và Thư tính **plate accuracy**, **CER**.
+- Khi bàn giao, giữ bảng nhãn thật/dự đoán cùng ID ảnh trong `task3_plate_recognition/outputs/` để Trang kiểm tra giải mã và Thư tính **plate accuracy**, **CER**. Notebook hiện chưa tự xuất các bảng này; phải kiểm tra artifact thuộc đúng lượt chạy trước khi sử dụng.
 - Plate accuracy và CER là metric nhận dạng chính. Báo cáo hiện thêm R²/NSE/MAE/RMSE phụ trợ trên biểu diễn one-hot đã căn chỉnh vị trí; giải thích giới hạn của cách biểu diễn này và không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên. Xác nhận với cô nếu rubric yêu cầu cách diễn giải khác.
 
 ## Kiểm tra trước khi phát hành

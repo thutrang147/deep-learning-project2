@@ -6,7 +6,7 @@ Theo kế hoạch cập nhật của nhóm, chỉ thực hiện **Task 2 và Tas
 
 ## Hai bài toán
 
-- **Task 2 — Trang phụ trách chính:** dùng 24 giờ lịch sử gồm 5 biến quan sát (lưu lượng, nhiệt độ, mưa, tuyết và mây) cùng 4 đặc trưng thời gian tuần hoàn để dự báo `traffic_volume` trong 5 giờ tiếp theo bằng LSTM Encoder–Decoder + Attention. Đánh giá R², NSE, MAE, RMSE tổng thể và từng bước.
+- **Task 2 — Trang phụ trách chính:** dùng 24 giờ lịch sử gồm 5 biến quan sát (lưu lượng, nhiệt độ, mưa, tuyết và mây) để dự báo `traffic_volume` trong 5 giờ tiếp theo bằng LSTM Encoder–Decoder + Attention. Đánh giá R², NSE, MAE, RMSE tổng thể và từng bước.
 - **Task 3 — Đông phụ trách chính:** cắt ảnh biển số theo `xywhr`, dùng CNN–BiLSTM Encoder, additive Attention và LSTM Decoder để sinh chuỗi `license_number`. Thư phụ trách đánh giá; Trang kiểm tra dự đoán và giải mã ID thành chuỗi.
 
 Task 2 sử dụng **TensorFlow/Keras**, theo kiến trúc Encoder–Decoder trong code mẫu của cô.
@@ -43,9 +43,9 @@ Task 2 sử dụng **TensorFlow/Keras**, theo kiến trúc Encoder–Decoder tro
 - Task 2: [Metro Interstate Traffic Volume — UCI](https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume). Đặt CSV đã giải nén tại `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`.
 - Task 3: [Taiwan License Plate Recognition — Hugging Face](https://huggingface.co/datasets/EZCon/taiwan-license-plate-recognition). Giữ nguyên các split train/validation/test và ảnh gốc trong Parquet tại `data/raw/task3/data/`; annotation `xywhr` dùng để crop biển số.
 
-Task 2 được triển khai trong [traffic_forecasting.ipynb](task2_traffic_forecasting/traffic_forecasting.ipynb), gồm preprocessing, LSTM Encoder–Decoder + Attention, training và evaluation. Task 3 được triển khai trong notebook final; notebook baseline dùng để đối chiếu.
+Task 2 được triển khai trong [traffic_forecasting.ipynb](task2_traffic_forecasting/traffic_forecasting.ipynb), gồm preprocessing, LSTM Encoder–Decoder + Attention, training và evaluation. Task 3 được triển khai trong [notebook final](task3_plate_recognition/license_plate_recognition_final.ipynb); [notebook baseline](task3_plate_recognition/license_plate_recognition_baseline.ipynb) được giữ để tham khảo.
 
-Các artifact của lượt chạy Task 2 được lưu trong `task2_traffic_forecasting/outputs/multivariate/`; artifact Task 3 nằm trong `task3_plate_recognition/outputs/`. Checkpoint `task3_plate_recognition/checkpoints/license_plate_model.keras` bị `.gitignore` bỏ qua và không được đẩy lên GitHub. Notebook Task 3 hiện không có cell lưu model, nên chạy lại notebook không tự tạo file checkpoint này.
+Các artifact của lượt chạy Task 2 được lưu trong `task2_traffic_forecasting/outputs/`; artifact Task 3 nằm trong `task3_plate_recognition/outputs/`. Metadata Task 3 ghi tên model `checkpoints/license_plate_model.keras`, nhưng file này không có trong repository. Notebook final không có lệnh xuất CSV/hình hoặc lưu model; chạy lại chỉ cập nhật output trong notebook và không tự làm mới các artifact đã commit. EarlyStopping khôi phục weights tốt nhất trong bộ nhớ sau training.
 
 ## Cài đặt môi trường và dữ liệu
 
@@ -119,19 +119,44 @@ Nếu kernel đang chạy từ một thư mục khác, mở notebook từ thư m
 
 Notebook thực hiện tuần tự:
 
-- Dùng 5 biến quan sát cùng 4 đặc trưng thời gian tuần hoàn; xử lý giá trị thời tiết bất thường và tổng hợp các dòng cùng timestamp.
+- Dùng 5 biến quan sát; xử lý giá trị thời tiết bất thường và tổng hợp các dòng cùng timestamp.
 - Kiểm tra missing timestamps; chia train/validation/test theo thời gian với tỷ lệ 70%/15%/15%.
 - Điền missing values và fit scaler chỉ trên train; tạo windows gồm 24 giờ input và 5 giờ target liên tục.
 - Xây LSTM Encoder–Decoder với 64 units mỗi khối, kết hợp Attention; training tối đa 50 epochs với batch size 32.
 - Tính R², NSE, MAE, RMSE overall và từng horizon trên test sau inverse transform.
 - Vẽ learning curves, actual/predicted tại t+1 và một ví dụ dự báo đủ 5 giờ.
 
-Model dùng 9 feature đầu vào: 5 biến quan sát và `hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`. Số sample train/validation/test lần lượt là **16.665 / 5.723 / 5.761**. Input có shape `(samples, 24, 9)`, target có shape `(samples, 5, 1)`.
+Model dùng đúng 5 feature đầu vào: `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all`. Số sample train/validation/test lần lượt là **16.665 / 5.723 / 5.761**. Input có shape `(samples, 24, 5)`, target có shape `(samples, 5, 1)`.
 
-Lượt chạy hiện tại có overall **R²/NSE = 0,9744**, **MAE = 193,66 xe**, **RMSE = 316,28 xe**. Metrics, predictions, training history, thống kê split và biểu đồ được lưu trong `task2_traffic_forecasting/outputs/multivariate/`; các cell tương ứng sẽ cập nhật CSV/PNG khi chạy lại. Model và preprocessing checkpoint được lưu trong `task2_traffic_forecasting/checkpoints/`, thư mục này bị `.gitignore` bỏ qua.
+Kết quả đã lưu của notebook có overall **R²/NSE = 0,9667**, **MAE = 229,84 xe/giờ**, **RMSE = 360,83 xe/giờ**. Mô hình có **51.073 tham số**, chọn trọng số theo validation loss thấp nhất tại **epoch 50**.
+
+Bảng [test_metrics.csv](task2_traffic_forecasting/outputs/test_metrics.csv) và các biểu đồ trong `task2_traffic_forecasting/outputs/` được xuất từ output của notebook này; bảng metric giữ mức làm tròn đã hiển thị. Thống kê chia tập và khoảng thiếu giờ được kiểm tra lại từ dữ liệu gốc.
+
+Khi chạy lại, notebook lưu `test_metrics.csv`, `test_predictions.csv`, `training_history.csv` và các biểu đồ trực tiếp vào `outputs/`. CSV dự đoán đầy đủ, lịch sử training và checkpoint sẽ được tạo sau khi chạy các cell training/evaluation; chúng chưa có sẵn từ lượt chạy cũ của notebook. Model và preprocessing được lưu trong `task2_traffic_forecasting/checkpoints/`, thư mục này bị `.gitignore` bỏ qua.
+
+## Chạy notebook Task 3
+
+Mở `task3_plate_recognition/license_plate_recognition_final.ipynb`, chọn kernel `.venv` rồi chạy các cell theo thứ tự. **Thư mục làm việc của kernel phải là `task3_plate_recognition/`** vì cell đọc dữ liệu dùng đường dẫn `../data/raw/task3/data`.
+
+Có thể kiểm tra bằng một cell tạm hoặc Jupyter Console:
+
+```python
+from pathlib import Path
+print(Path.cwd())
+```
+
+Nếu kernel đang ở thư mục gốc project, đổi thư mục làm việc của phiên chạy sang `task3_plate_recognition/` trước khi chạy notebook. Không cần thay đổi code notebook. Run All sẽ huấn luyện lại; để xem lượt chạy đã lưu, mở notebook và các CSV trong `outputs/`.
 
 ## Kết quả Task 3
 
-Lượt chạy final đạt validation **482/518 (93,05%, CER 1,96%)** và test **239/259 (92,28%, CER 1,93%)**; epoch tốt nhất là **47/50**. Bốn metric bổ sung trên one-hot sequence đã căn chỉnh là R²/NSE **0,959306**, MAE **0,001070**, RMSE **0,032712**; đây là metric phụ trợ, không thay thế plate accuracy và CER. Chi tiết nằm trong `task3_plate_recognition/outputs/`.
+Lượt chạy final đạt validation **482/518 (93,05%, CER 1,96%)** và test **239/259 (92,28%, CER 1,93%)**; epoch tốt nhất là **47/50**. Bốn metric bổ sung trên one-hot sequence đã căn chỉnh là R²/NSE **0,959306**, MAE **0,001070**, RMSE **0,032712**; đây là metric phụ trợ, không thay thế plate accuracy và CER. Chi tiết nằm trong `task3_plate_recognition/outputs/`, gồm `metrics.csv`, `one_hot_metrics.csv`, `validation_predictions.csv`, `test_predictions.csv`, `training_history.csv`, `vocabulary.json` và `run_info.json`. Số liệu này được đối chiếu với output đã lưu của notebook final.
+
+Ảnh Figure 8 dùng cho báo cáo là `task3_plate_recognition/outputs/figure8_task3_test_examples.png`. Baseline là một cấu hình tham khảo có preprocessing và kiến trúc khác, không phải ablation tách riêng đóng góp của từng kỹ thuật.
+
+Dataset giữ split của nguồn và có ảnh trùng byte giữa các tập, trong đó 6 ảnh test trùng với train; test cũng đã được xem trong các thí nghiệm trước. Kết quả cần được diễn giải trong phạm vi này.
+
+## Báo cáo
+
+Bản báo cáo local dùng Task 2 với 5 feature và Task 3 final. PDF hoàn chỉnh: `Group3_Project2_Report.pdf`; bản Word chỉnh sửa được: `report/Group3_Project2_Report.docx`. Các file report được `.gitignore` giữ riêng trên máy và không có trong bản clone.
 
 Xem [quy chuẩn triển khai](PROJECT_GUIDELINES.md) và [dàn ý báo cáo](REPORT_STRUCTURE.md).

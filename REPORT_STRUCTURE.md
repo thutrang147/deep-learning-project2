@@ -30,7 +30,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Dataset Description — Thư tổng hợp, Trang cung cấp thống kê.**
 
 - Nguồn Metro Interstate Traffic Volume (UCI); mục tiêu `traffic_volume`.
-- Mô hình hiện dùng 9 feature đầu vào: 5 biến quan sát và 4 đặc trưng thời gian tuần hoàn (`hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`).
+- Mô hình dùng 5 feature đầu vào: `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all`.
 - Thống kê số dòng gốc, giờ trùng/thiếu, cách xử lý, khoảng thời gian và số dòng sau xử lý.
 - Bảng train/validation/test theo thời gian, gồm khoảng thời gian và số cửa sổ thực tế sau khi lọc giờ thiếu. Không coi số dòng CSV là số giờ duy nhất.
 
@@ -43,12 +43,13 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Model Architecture and Design — Trang.**
 
 - Sơ đồ LSTM Encoder → RepeatVector(5) → LSTM Decoder → cross-attention với encoder → Concatenate → TimeDistributed(Dense(1)).
-- Shape đầu vào `(N, 24, 9)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
+- Shape đầu vào `(N, 24, 5)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
 
 **Experimental Results — Trang; Thư hỗ trợ biểu đồ.**
 
 - Công thức R², NSE, MAE, RMSE; giải thích overall và từng horizon. Với cùng dữ liệu/cách gộp, R² và NSE theo công thức đang dùng bằng nhau.
 - Bảng 6 dòng: overall, t+1, t+2, t+3, t+4, t+5; MAE/RMSE ở đơn vị số xe sau inverse transform.
+- Kết quả notebook 5 feature đã lưu: overall R²/NSE 0,9667; MAE 229,84 và RMSE 360,83 xe/giờ. Lấy bảng trong `task2_traffic_forecasting/outputs/test_metrics.csv`; model có 51.073 tham số, epoch tốt nhất 50.
 - Biểu đồ train/validation loss; thực tế/dự báo cho một horizon có timestamp và đơn vị. Dùng output đã chạy, không viết trước kết luận sai số tăng theo horizon.
 
 ### Task 3 — Image-to-Sequence Prediction
@@ -69,6 +70,11 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 - Plate accuracy và CER; quy tắc chuẩn hóa nhãn thật/dự đoán phải giống nhau.
 - Plate accuracy và CER là kết quả nhận dạng chính. Báo cáo hiện thêm R²/NSE/MAE/RMSE trên chuỗi one-hot căn chỉnh vị trí; giải thích đây là metric phụ trợ, nhạy với cách căn chỉnh và không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên. Xác nhận với cô nếu rubric yêu cầu cách diễn giải khác.
 - Bảng test, loss, ảnh đọc đúng/sai kèm nhãn thật/dự đoán. Trang chạy thử vài ảnh và lần theo ID → chuỗi.
+- Dùng notebook `license_plate_recognition_final.ipynb`: epoch tốt nhất 47, validation 482/518, test 239/259; accuracy test 92,28%, CER 1,93%.
+- Metric one-hot: R²/NSE 0,959306; MAE 0,001070; RMSE 0,032712; 1.970 vị trí, 72.890 phần tử nhị phân.
+- Mô tả đúng EarlyStopping khôi phục weights trong bộ nhớ; notebook không lưu/nạp checkpoint hoặc tự xuất CSV/hình.
+- Nêu hạn chế ảnh trùng giữa các split và việc test đã được xem trong các thí nghiệm trước. Baseline chỉ để tham khảo, không kết luận đóng góp riêng từng kỹ thuật.
+
 
 ## Part 3 — Conclusion and References
 
@@ -81,5 +87,5 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 - Phạm vi chỉ có Task 2/Task 3; tên thành viên thống nhất.
 - Mọi số liệu khớp output; ghi rõ số mẫu, đơn vị, tập đánh giá.
 - Hình Figure 8 đã chọn đặt ở `task3_plate_recognition/outputs/figure8_task3_test_examples.png`.
-- Bản PDF báo cáo hoàn chỉnh đặt ở thư mục gốc với tên `Group3_Project2_Report.pdf`; cập nhật số liệu và đường dẫn artifact trước khi nộp/đẩy lên GitHub.
+- Bản PDF báo cáo hoàn chỉnh đặt ở thư mục gốc với tên `Group3_Project2_Report.pdf`; cập nhật số liệu và đường dẫn artifact trước khi nộp. Báo cáo hiện được giữ private bởi `.gitignore`.
 - Chạy lại cả hai notebook; mỗi thành viên giải thích được một mẫu thật của cả hai task.
