@@ -1,0 +1,32 @@
+{
+  "dataset": "https://huggingface.co/datasets/EZCon/taiwan-license-plate-recognition",
+  "run_name": "final",
+  "seed": 42,
+  "image_size": [
+    192,
+    64
+  ],
+  "split_samples": {
+    "train": 1812,
+    "validation": 518,
+    "test": 259
+  },
+  "epochs_run": 50,
+  "best_epoch": 47,
+  "best_validation_loss": 0.06294792890548706,
+  "model_parameters": 551207,
+  "tensorflow_version": "2.22.0",
+  "validation_metrics": {
+    "split": "validation",
+    "samples": 518,
+    "plate_accuracy_pct": 93.05019305019306,
+    "cer_pct": 1.9588146659969865
+  },
+  "test_metrics": {
+    "split": "test",
+    "samples": 259,
+    "plate_accuracy_pct": 92.27799227799228,
+    "cer_pct": 1.9289340101522845
+  },
+  "model_file": "checkpoints\\license_plate_model.keras"
+}

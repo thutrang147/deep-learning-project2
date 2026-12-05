@@ -30,6 +30,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Dataset Description — Thư tổng hợp, Trang cung cấp thống kê.**
 
 - Nguồn Metro Interstate Traffic Volume (UCI); mục tiêu `traffic_volume`.
+- Mô hình hiện dùng 9 feature đầu vào: 5 biến quan sát và 4 đặc trưng thời gian tuần hoàn (`hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`).
 - Thống kê số dòng gốc, giờ trùng/thiếu, cách xử lý, khoảng thời gian và số dòng sau xử lý.
 - Bảng train/validation/test theo thời gian, gồm khoảng thời gian và số cửa sổ thực tế sau khi lọc giờ thiếu. Không coi số dòng CSV là số giờ duy nhất.
 
@@ -42,7 +43,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Model Architecture and Design — Trang.**
 
 - Sơ đồ LSTM Encoder → RepeatVector(5) → LSTM Decoder → cross-attention với encoder → Concatenate → TimeDistributed(Dense(1)).
-- Shape đầu vào `(N, 24, 1)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
+- Shape đầu vào `(N, 24, 9)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
 
 **Experimental Results — Trang; Thư hỗ trợ biểu đồ.**
 
@@ -59,14 +60,14 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 
 **Problem Description, Preprocessing, Model — Đông.**
 
-- Ảnh gốc → crop theo `xywhr` → resize/chuẩn hóa → CNN Encoder → RNN/LSTM Decoder → chuỗi.
+- Ảnh gốc → crop theo `xywhr` → resize/chuẩn hóa → CNN–BiLSTM Encoder → additive Attention + LSTM Decoder → chuỗi.
 - Minh họa crop với nhãn, từ điển ký tự, xử lý dấu gạch ngang, token kết thúc, padding và mask loss.
 - Sơ đồ, `model.summary()` và siêu tham số từ mô hình chạy thực tế; mô tả Attention nếu dùng.
 
 **Experimental Results — Thư; Trang kiểm tra giải mã.**
 
 - Plate accuracy và CER; quy tắc chuẩn hóa nhãn thật/dự đoán phải giống nhau.
-- Chỉ chốt cách áp dụng R²/NSE/MAE/RMSE sau khi có hướng dẫn của cô; không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên.
+- Plate accuracy và CER là kết quả nhận dạng chính. Báo cáo hiện thêm R²/NSE/MAE/RMSE trên chuỗi one-hot căn chỉnh vị trí; giải thích đây là metric phụ trợ, nhạy với cách căn chỉnh và không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên. Xác nhận với cô nếu rubric yêu cầu cách diễn giải khác.
 - Bảng test, loss, ảnh đọc đúng/sai kèm nhãn thật/dự đoán. Trang chạy thử vài ảnh và lần theo ID → chuỗi.
 
 ## Part 3 — Conclusion and References
@@ -79,5 +80,6 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 
 - Phạm vi chỉ có Task 2/Task 3; tên thành viên thống nhất.
 - Mọi số liệu khớp output; ghi rõ số mẫu, đơn vị, tập đánh giá.
-- Hình đã chọn đặt ở `report/figures/`; báo cáo hoàn chỉnh đặt trong `report/`.
+- Hình Figure 8 đã chọn đặt ở `task3_plate_recognition/outputs/figure8_task3_test_examples.png`.
+- Bản PDF báo cáo hoàn chỉnh đặt ở thư mục gốc với tên `Group3_Project2_Report.pdf`; cập nhật số liệu và đường dẫn artifact trước khi nộp/đẩy lên GitHub.
 - Chạy lại cả hai notebook; mỗi thành viên giải thích được một mẫu thật của cả hai task.

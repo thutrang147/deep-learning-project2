@@ -12,4 +12,4 @@ snapshot_download(
     allow_patterns=["data/*", "README.md"], # chỉ lấy dữ liệu trong data/ và README
 )
 
-print("Đã tải dataset tại:", DATA_DIR.resolve())
+print("Dataset downloaded to: data/raw/task3")

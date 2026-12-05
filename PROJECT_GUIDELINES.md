@@ -4,7 +4,7 @@
 
 Kế hoạch cập nhật do nhóm cung cấp chỉ gồm **Task 2 và Task 3**; không triển khai Task 1. Phân công dùng tên **Đông, Trang, Thư** thay cho A/B/C. Đề bài PDF và mẫu Word gốc là tài liệu tham khảo; phạm vi task áp dụng theo cập nhật của cô mà nhóm đã ghi trong kế hoạch.
 
-Giữ code tuần tự trong notebook, rõ đầu vào/đầu ra, dễ giải thích theo code mẫu tại `Code mẫu của cô/`. Không xây hệ thống class/file phức tạp khi chưa cần. Dự kiến dùng TensorFlow/Keras cho cả hai task và chốt với nhóm trước khi viết code mô hình.
+Giữ code tuần tự trong notebook, rõ đầu vào/đầu ra, dễ giải thích theo code mẫu tại `Code mẫu của cô/`. Không xây hệ thống class/file phức tạp khi chưa cần. Hai task hiện được triển khai bằng TensorFlow/Keras.
 
 ## Phân công
 
@@ -20,10 +20,10 @@ Mỗi lần bàn giao cần có một mẫu thật đã chạy, đầu vào, nh�
 
 Notebook: `task2_traffic_forecasting/traffic_forecasting.ipynb`.
 
-1. Đọc `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, parse `date_time`, sắp xếp theo thời gian. Bản đầu chỉ dùng cột `traffic_volume`.
+1. Đọc `data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, parse `date_time`, sắp xếp theo thời gian. Mô hình hiện dùng `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all` cùng `hour_sin`, `hour_cos`, `weekday_sin`, `weekday_cos`.
 2. Thống kê timestamp trùng và giờ bị thiếu. Kiểm tra giá trị mục tiêu ở các dòng trùng trước khi chốt cách gộp; ghi rõ quyết định trong notebook. Không coi mỗi dòng CSV là một giờ riêng biệt khi timestamp trùng.
 3. Chia dữ liệu theo thời gian: train 70%, validation 15%, test 15%. Fit scaler trên train, dùng cùng scaler cho validation/test. Bản đầu tạo cửa sổ riêng trong mỗi tập để không vượt ranh giới chia tập.
-4. Mỗi mẫu gồm **29 timestamp liền nhau**, cách nhau đúng 1 giờ: 24 đầu vào và 5 nhãn. Loại mẫu đi qua giờ thiếu; không nối hai đoạn rời nhau. Đầu vào `X`: `(N, 24, 1)`; nhãn `y`: `(N, 5, 1)`.
+4. Mỗi mẫu gồm **29 timestamp liền nhau**, cách nhau đúng 1 giờ: 24 đầu vào và 5 nhãn. Loại mẫu đi qua giờ thiếu; không nối hai đoạn rời nhau. Đầu vào `X`: `(N, 24, 9)`; nhãn `y`: `(N, 5, 1)`.
 5. Quy ước tạm thời: giờ cuối đầu vào là `t`, nhãn là `t+1` đến `t+5`. Ví dụ đầu vào kết thúc 09:00, nhãn là 10:00–14:00. Cần đối chiếu quy ước này với cô vì cụm “starting from the current time step” trong PDF có thể được hiểu khác.
 6. Kiến trúc: `Input → LSTM Encoder(return_sequences=True) → context cuối → RepeatVector(5) → LSTM Decoder(return_sequences=True) → Attention(query=decoder, value/key=encoder) → Concatenate → TimeDistributed(Dense(1))`. Attention cho ra ngữ cảnh riêng ở mỗi bước dự báo.
 7. Huấn luyện với MSE, Adam, EarlyStopping khôi phục trọng số tốt nhất; chỉ dùng validation để chọn cấu hình. Ghi seed, phiên bản thư viện, siêu tham số và lịch sử loss.
@@ -47,23 +47,25 @@ Lưu trong `task2_traffic_forecasting/outputs/`:
 - `training_history.csv`: epoch, loss và val_loss.
 - Biểu đồ loss, thực tế/dự báo; thống kê số dòng và số cửa sổ từng tập trong notebook.
 
-Trọng số lưu ở `checkpoints/` và không đưa lên Git. Chưa có các đầu ra trên cho tới khi notebook được triển khai và chạy.
+Artifact của lượt chạy hiện tại đã được lưu trong `task2_traffic_forecasting/outputs/multivariate/`: metrics, predictions, training history, split summary, run info và biểu đồ. Các file này không được tự động làm mới khi notebook chạy lại. Trọng số model không được đưa lên Git.
 
 ## Task 3 — Đông chính, Trang và Thư làm chéo
 
-Notebook: `task3_plate_recognition/license_plate_recognition.ipynb`.
+Notebook chính để nộp: `task3_plate_recognition/license_plate_recognition_final.ipynb`.
+Baseline tham khảo: `task3_plate_recognition/license_plate_recognition_baseline.ipynb`.
 
 - Giữ train/validation/test từ dataset; thống kê số ảnh thực tế, không tự chia lại khi chưa có lý do.
 - Dùng `xywhr` để crop; xác minh quy ước tọa độ/góc của nguồn trước khi cắt. Hiển thị ảnh gốc, ảnh crop và `license_number` để kiểm tra.
 - Chuẩn hóa kích thước ảnh và cách xử lý dấu `-` nhất quán. Dùng token kết thúc chuỗi và padding; bỏ qua vị trí padding khi tính loss.
-- CNN Encoder + RNN/LSTM Decoder; Attention là tùy chọn theo kế hoạch cập nhật. Giải mã ID về ký tự và dừng tại token kết thúc.
+- Mô hình final dùng CNN–BiLSTM Encoder, LSTM Decoder và additive Attention. Loss bỏ qua padding; greedy decoding dừng tại token kết thúc.
 - Xuất bảng nhãn thật/dự đoán cùng ID ảnh vào `task3_plate_recognition/outputs/` để Trang kiểm tra giải mã và Thư tính **plate accuracy**, **CER**.
-- **Cần hỏi cô cách áp dụng R², NSE, MAE, RMSE cho chuỗi chữ/số.** Khoảng cách giữa ID ký tự là tùy ý, không có ý nghĩa sai số nhận dạng; chưa chốt cách tính các metric này trên ID token. Không thay hướng dẫn cần xác nhận bằng một kết luận tự suy diễn.
+- Plate accuracy và CER là metric nhận dạng chính. Báo cáo hiện thêm R²/NSE/MAE/RMSE phụ trợ trên biểu diễn one-hot đã căn chỉnh vị trí; giải thích giới hạn của cách biểu diễn này và không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên. Xác nhận với cô nếu rubric yêu cầu cách diễn giải khác.
 
-## Kiểm tra và tiến độ
+## Kiểm tra trước khi phát hành
 
-- 30/11/2026: chốt mô hình, kết quả test và nháp báo cáo.
-- 01–02/12/2026: chạy lại từ đầu, đối chiếu báo cáo với output, tập giải thích code.
-- 04/12/2026: hạn nộp theo kế hoạch nhóm.
+- Đối chiếu số liệu báo cáo với artifact của từng lượt chạy; ghi rõ split, đơn vị và cách tính metric.
+- Không đưa dữ liệu raw, môi trường `.venv`, checkpoint, walkthrough cá nhân hoặc notebook improved lên Git.
+- Task 3 dùng `license_plate_recognition_final.ipynb` làm notebook chính; baseline chỉ để tham khảo.
+- Kiểm tra lại đường dẫn notebook, output và checkpoint trong README/báo cáo trước khi phát hành.
 
 Cả ba phải lần theo được một mẫu thật: timestamp → cửa sổ → dự báo ở Task 2; ảnh gốc → crop → ID → chuỗi ở Task 3. Mỗi người giải thích được biến đang chứa gì, shape, tác dụng từng bước và kết quả đi đâu tiếp.

@@ -1,3 +1,6 @@
+# Operating-system metadata
+.DS_Store
+
 # Raw datasets
 data/raw/**
 !data/raw/**/
@@ -20,3 +23,6 @@ __pycache__/
 .venv/
 
 task2_traffic_forecasting/traffic_forecasting_draft.ipynb
+/task3_code_walkthrough.md
+/task3_plate_recognition/license_plate_recognition_improved.ipynb
+/Group3_Project2_Report.pdf
