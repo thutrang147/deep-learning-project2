@@ -31,9 +31,11 @@ Task 2 sử dụng **TensorFlow/Keras**, theo kiến trúc Encoder–Decoder tro
 │   └── task3/                            # Dữ liệu ảnh, không đưa lên Git
 ├── task2_traffic_forecasting/
 │   ├── traffic_forecasting.ipynb          # Notebook chính của Trang
+│   ├── checkpoints/                      # Model và preprocessing sau training
 │   └── outputs/                          # Bảng dự báo, metric, biểu đồ
 ├── task3_plate_recognition/
 │   ├── license_plate_recognition.ipynb    # Notebook chính của Đông
+│   ├── checkpoints/                      # best.weights.h5 của notebook chính
 │   └── outputs/                          # Bảng chuỗi thật/dự đoán, ảnh minh họa
 └── report/
     └── figures/                          # Hình đã chọn để đưa vào báo cáo
@@ -95,14 +97,14 @@ Nếu đã có CSV tại đúng vị trí này thì bỏ qua bước tải. Dữ
 4. Chọn **Restart Kernel**, sau đó **Run All** để chạy các cell theo thứ tự từ đầu đến cuối.
 5. Chờ training và evaluation hoàn tất, rồi lưu notebook để giữ các bảng và biểu đồ trong output.
 
-Notebook dùng đường dẫn CSV `../data/raw/task2/Metro_Interstate_Traffic_Volume.csv`, tính từ thư mục `task2_traffic_forecasting/`. Nếu gặp `FileNotFoundError`, kiểm tra thư mục làm việc trong một cell:
+Notebook tự xác định đường dẫn dữ liệu khi kernel chạy từ thư mục gốc repository hoặc từ `task2_traffic_forecasting/`. Nếu gặp `FileNotFoundError`, kiểm tra file CSV và thư mục làm việc trong một cell:
 
 ```python
 from pathlib import Path
 print(Path.cwd())
 ```
 
-Nếu kernel đang chạy từ thư mục gốc repository, đổi đường dẫn trong cell đọc dữ liệu thành `Path("data/raw/task2/Metro_Interstate_Traffic_Volume.csv")`.
+Không cần đổi đường dẫn giữa hai thư mục chạy trên.
 
 ### 4. Nội dung và kết quả
 
@@ -119,6 +121,16 @@ Với dữ liệu hiện tại, số sample train/validation/test lần lượt 
 
 Kết quả đã lưu trong notebook: overall **R²/NSE = 0,9667**, **MAE = 229,84 xe**, **RMSE = 360,83 xe**. Khi chạy lại, dùng kết quả của lần chạy mới để đối chiếu số liệu trong báo cáo.
 
-Notebook hiện hiển thị bảng và hình trực tiếp, **chưa tự xuất CSV, lưu ảnh hay lưu model**. Không cần checkpoint để chạy từ đầu. Nếu chỉ xem kết quả đã lưu thì mở notebook, không cần training lại; gọi lại cell `model.fit()` trên model đã train sẽ tiếp tục học từ weights hiện tại.
+Notebook hiển thị bảng và hình trực tiếp, đồng thời lưu CSV và biểu đồ thẳng vào `task2_traffic_forecasting/outputs/`. Sau training, model và preprocessing được lưu vào `task2_traffic_forecasting/checkpoints/`. Không cần checkpoint để chạy từ đầu. Nếu chỉ xem kết quả đã lưu thì mở notebook, không cần training lại; gọi lại cell `model.fit()` trên model đã train sẽ tiếp tục học từ weights hiện tại.
+
+Outputs cũ của cấu hình 9 feature đã được bỏ. Các hình và bảng metric hiện tại được xuất từ kết quả đã lưu trong notebook chính dùng 5 feature; bảng metric giữ độ chính xác đã hiển thị trong notebook. `training_history.csv`, `test_predictions.csv` đầy đủ và checkpoint của Task 2 sẽ được tạo khi chạy lại các cell tương ứng, sau khi training.
+
+## Hướng dẫn chạy Task 3
+
+Mở [license_plate_recognition.ipynb](task3_plate_recognition/license_plate_recognition.ipynb), chọn kernel `.venv` rồi chạy tuần tự các cell. Đây là bản được viết từng bước, dùng affine crop xoay thẳng, CNN–BiLSTM Encoder và LSTM Decoder với AdditiveAttention. Kernel có thể chạy từ thư mục gốc repository hoặc `task3_plate_recognition/`.
+
+Kết quả của notebook được lưu trực tiếp vào `task3_plate_recognition/outputs/`, gồm lịch sử training, learning curves, predictions, metrics và ảnh minh họa. Checkpoint tốt nhất được lưu tại `task3_plate_recognition/checkpoints/best.weights.h5`. Kết quả và checkpoint của lần chạy đã lưu được giữ nguyên khi dọn thư mục.
+
+Mỗi task chỉ giữ một notebook chính, một thư mục `outputs/` và một thư mục `checkpoints/`; không chia thêm theo phiên bản. Checkpoints và dữ liệu gốc không được đưa lên Git.
 
 Xem [quy chuẩn triển khai](PROJECT_GUIDELINES.md) và [dàn ý báo cáo](REPORT_STRUCTURE.md).

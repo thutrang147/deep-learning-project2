@@ -42,7 +42,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Model Architecture and Design — Trang.**
 
 - Sơ đồ LSTM Encoder → RepeatVector(5) → LSTM Decoder → cross-attention với encoder → Concatenate → TimeDistributed(Dense(1)).
-- Shape đầu vào `(N, 24, 1)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
+- Shape đầu vào `(N, 24, 5)`, đầu ra `(N, 5, 1)`; `model.summary()`, siêu tham số, optimizer, loss, callbacks và seed thực tế.
 
 **Experimental Results — Trang; Thư hỗ trợ biểu đồ.**
 
@@ -66,7 +66,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 **Experimental Results — Thư; Trang kiểm tra giải mã.**
 
 - Plate accuracy và CER; quy tắc chuẩn hóa nhãn thật/dự đoán phải giống nhau.
-- Chỉ chốt cách áp dụng R²/NSE/MAE/RMSE sau khi có hướng dẫn của cô; không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên.
+- Báo cáo R²/NSE/MAE/RMSE bổ sung trên one-hot căn theo vị trí, thêm PAD ở cuối chuỗi ngắn hơn; không coi ID ký tự là đại lượng có khoảng cách số học tự nhiên. Nêu rõ các metric này không có đơn vị ký tự.
 - Bảng test, loss, ảnh đọc đúng/sai kèm nhãn thật/dự đoán. Trang chạy thử vài ảnh và lần theo ID → chuỗi.
 
 ## Part 3 — Conclusion and References
