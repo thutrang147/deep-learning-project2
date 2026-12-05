@@ -128,11 +128,11 @@ Notebook thực hiện tuần tự:
 
 Model dùng đúng 5 feature đầu vào: `traffic_volume`, `temp`, `rain_1h`, `snow_1h`, `clouds_all`. Số sample train/validation/test lần lượt là **16.665 / 5.723 / 5.761**. Input có shape `(samples, 24, 5)`, target có shape `(samples, 5, 1)`.
 
-Kết quả đã lưu của notebook có overall **R²/NSE = 0,9667**, **MAE = 229,84 xe/giờ**, **RMSE = 360,83 xe/giờ**. Mô hình có **51.073 tham số**, chọn trọng số theo validation loss thấp nhất tại **epoch 50**.
+Lần chạy lại notebook 5 feature đạt overall **R²/NSE = 0,9667**, **MAE = 229,84 xe/giờ**, **RMSE = 360,83 xe/giờ**. Mô hình có **51.073 tham số**, chọn weights tại **epoch 50/50** theo validation loss thấp nhất.
 
-Bảng [test_metrics.csv](task2_traffic_forecasting/outputs/test_metrics.csv) và các biểu đồ trong `task2_traffic_forecasting/outputs/` được xuất từ output của notebook này; bảng metric giữ mức làm tròn đã hiển thị. Thống kê chia tập và khoảng thiếu giờ được kiểm tra lại từ dữ liệu gốc.
+Bảng [test_metrics.csv](task2_traffic_forecasting/outputs/test_metrics.csv), [test_predictions.csv](task2_traffic_forecasting/outputs/test_predictions.csv), [training_history.csv](task2_traffic_forecasting/outputs/training_history.csv), metadata `run_info.json` và các biểu đồ trong `task2_traffic_forecasting/outputs/` được tạo từ cùng lần chạy lại. Có 28.805 dòng dự đoán, tương ứng 5.761 sample × 5 horizon.
 
-Khi chạy lại, notebook lưu `test_metrics.csv`, `test_predictions.csv`, `training_history.csv` và các biểu đồ trực tiếp vào `outputs/`. CSV dự đoán đầy đủ, lịch sử training và checkpoint sẽ được tạo sau khi chạy các cell training/evaluation; chúng chưa có sẵn từ lượt chạy cũ của notebook. Model và preprocessing được lưu trong `task2_traffic_forecasting/checkpoints/`, thư mục này bị `.gitignore` bỏ qua.
+Notebook lưu kết quả trực tiếp vào `outputs/`. Model đã train và preprocessing được lưu tại `task2_traffic_forecasting/checkpoints/traffic_forecasting.keras` và `preprocessing.joblib`. Checkpoints chỉ giữ local theo `.gitignore`; sau khi clone, cần chạy notebook để tạo lại. Code notebook được giữ nguyên; chỉ output và các đoạn nhận xét được cập nhật theo lần chạy mới.
 
 ## Chạy notebook Task 3
 

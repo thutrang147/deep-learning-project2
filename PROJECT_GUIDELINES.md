@@ -47,7 +47,7 @@ Lưu trong `task2_traffic_forecasting/outputs/`:
 - `training_history.csv`: epoch, loss và val_loss.
 - Biểu đồ loss, thực tế/dự báo; thống kê số dòng và số cửa sổ từng tập trong notebook.
 
-Bảng metric và biểu đồ hiện có trong `task2_traffic_forecasting/outputs/` lấy từ kết quả đã lưu của notebook 5 feature. Các cell tương ứng tự cập nhật CSV/PNG khi chạy lại. CSV dự đoán đầy đủ, lịch sử training và checkpoint được tạo sau khi chạy training/evaluation. Không dùng kết quả từ cấu hình khác để điền vào outputs. Trọng số model không được đưa lên Git.
+Task 2 đã được chạy lại đầy đủ với 5 feature: 50 epochs, chọn weights ở epoch 50. Bộ `outputs/` hiện có metric, prediction đầy đủ, training history, metadata và các biểu đồ từ cùng lượt chạy. Model và preprocessing được lưu trong `checkpoints/`, không đưa lên Git. Các cell tương ứng tự cập nhật CSV/PNG khi chạy lại; cập nhật nhận xét và báo cáo theo output mới.
 
 ## Task 3 — Đông chính, Trang và Thư làm chéo
 

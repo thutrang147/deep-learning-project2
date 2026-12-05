@@ -1,0 +1,85 @@
+{
+  "source": "https://archive.ics.uci.edu/dataset/492/metro+interstate+traffic+volume",
+  "csv_sha256": "749c90d720360a4215bb15345526073c079ba4cc95e3fa558796d083f85fce9e",
+  "python": "3.13.7",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "tensorflow": "2.21.0",
+    "joblib": "1.6.0"
+  },
+  "seed": 42,
+  "feature_cols": [
+    "traffic_volume",
+    "temp",
+    "rain_1h",
+    "snow_1h",
+    "clouds_all"
+  ],
+  "n_steps": 24,
+  "n_pred": 5,
+  "units": 64,
+  "model_parameters": 51073,
+  "epochs_max": 50,
+  "epochs_run": 50,
+  "best_epoch": 50,
+  "best_validation_loss": 0.002764815464615822,
+  "batch_size": 32,
+  "initial_learning_rate": 0.001,
+  "shuffle": false,
+  "model_file": "checkpoints/traffic_forecasting.keras",
+  "preprocessing_file": "checkpoints/preprocessing.joblib",
+  "target_horizons": "t+1 through t+5",
+  "test_previously_seen_in_project": true,
+  "metrics": [
+    {
+      "scope": "Overall",
+      "R2": 0.9667462481098649,
+      "NSE": 0.9667462481098649,
+      "MAE": 229.83697348543183,
+      "RMSE": 360.82581040773147
+    },
+    {
+      "scope": "t+1",
+      "R2": 0.9832755317792531,
+      "NSE": 0.9832755317792531,
+      "MAE": 176.3604323809769,
+      "RMSE": 256.07236090478904
+    },
+    {
+      "scope": "t+2",
+      "R2": 0.9727097650095228,
+      "NSE": 0.9727097650095228,
+      "MAE": 219.2864581079786,
+      "RMSE": 326.7738598471544
+    },
+    {
+      "scope": "t+3",
+      "R2": 0.9651802616820571,
+      "NSE": 0.9651802616820571,
+      "MAE": 237.96681330316164,
+      "RMSE": 368.9227630633558
+    },
+    {
+      "scope": "t+4",
+      "R2": 0.9587864244214473,
+      "NSE": 0.9587864244214473,
+      "MAE": 252.4152592925681,
+      "RMSE": 401.5783728763232
+    },
+    {
+      "scope": "t+5",
+      "R2": 0.9537700086838208,
+      "NSE": 0.9537700086838208,
+      "MAE": 263.1559043424739,
+      "RMSE": 425.7380921586936
+    }
+  ],
+  "executable_code_sha256": "a00529c779c78f006f32c5465d14bfa11ca0fd443aa4a1c68e06dc162611cda8",
+  "checkpoint_sha256": {
+    "checkpoints/preprocessing.joblib": "6eec7dadf49e1e7dfac54d0d5589ae9cbc945004200e2c558c10192e2fe0d34b",
+    "checkpoints/traffic_forecasting.keras": "a4b7be06110eb4d67254d8292428bc28b04b6728eace4bf91c51001fbff2b445"
+  }
+}

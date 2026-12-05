@@ -49,7 +49,7 @@ Không khẳng định Attention cải thiện điểm nếu chưa có thực ng
 
 - Công thức R², NSE, MAE, RMSE; giải thích overall và từng horizon. Với cùng dữ liệu/cách gộp, R² và NSE theo công thức đang dùng bằng nhau.
 - Bảng 6 dòng: overall, t+1, t+2, t+3, t+4, t+5; MAE/RMSE ở đơn vị số xe sau inverse transform.
-- Kết quả notebook 5 feature đã lưu: overall R²/NSE 0,9667; MAE 229,84 và RMSE 360,83 xe/giờ. Lấy bảng trong `task2_traffic_forecasting/outputs/test_metrics.csv`; model có 51.073 tham số, epoch tốt nhất 50.
+- Kết quả lần chạy lại notebook 5 feature: overall R²/NSE 0,9667; MAE 229,84 và RMSE 360,83 xe/giờ. Dùng `task2_traffic_forecasting/outputs/test_metrics.csv` và prediction đầy đủ cùng lượt chạy; model có 51.073 tham số, epoch tốt nhất 50/50.
 - Biểu đồ train/validation loss; thực tế/dự báo cho một horizon có timestamp và đơn vị. Dùng output đã chạy, không viết trước kết luận sai số tăng theo horizon.
 
 ### Task 3 — Image-to-Sequence Prediction
